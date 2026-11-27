@@ -1,0 +1,123 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=0.86in,top=0.77in,bottom=0.78in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,microtype,tikz}
+\usepackage[colorlinks=true,linkcolor=teal!55!black,urlcolor=teal!55!black]{hyperref}
+\hypersetup{pdftitle={Can one conformal multiple-testing rule match both Sidak and Hochberg in power?}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt plus 0.3pt minus 0.3pt}
+\newcommand{\Unif}{\operatorname{Unif}}
+\newcommand{\FWER}{\operatorname{FWER}}
+\newcommand{\Pz}{\mathbb P_0}
+\newcommand{\E}{\mathbb E}
+\begin{document}
+{\small\sffamily AI-ASSISTED RESEARCH NOTE\hfill 26 NOVEMBER 2026}\par
+{\Large\bfseries Can one conformal multiple-testing rule match both\\[2pt]
+Šidák and Hochberg in power?}\par
+\textbf{Answer.} No, even for two tests at the 5\% level with a known uniform null distribution. Matching both methods across three alternatives forces the probability of any false rejection above 5\%. The incompatibility extends to every number of tests $m\ge2$ and every level $0<\alpha<1$.
+
+\textbf{Question.} Biscio, Mazoyer and Vejling conjecture the existence of a rule “uniformly more powerful than both the Šidák procedure and the Hochberg procedure” [1, §3]. We use their definition of power, $\pi_D=\E[S/\max(1,m-m_0)]$, where $S$ counts rejected false nulls and $m_0$ counts true nulls. Uniform domination would require one rule $D$ to attain at least each benchmark's power for every admissible configuration while controlling the familywise error rate (FWER). The rule may use raw observations, the known null law and independent randomization. The true configuration is unknown.
+
+\textbf{Model.} Share $n$ independent $\Unif(0,1)$ calibration scores $C_1,\ldots,C_n$ across the tests. Write $X_i$ for test $i$'s score, independent across tests and of calibration. Its conformal $p$-value is $(1+\#\{j:C_j\le X_i\})/(n+1)$. Under the global null all $X_i$ are uniform on $(0,1)$. Denote the law of the entire experiment in that case by $\Pz$. These identity scores satisfy [1, A1--A3]. For the spatial setting, put one point at $(X_i,1/2)$ per observation and score its first coordinate.
+
+\textbf{A bound on every decision rule.} For $0<a<b<1$, compare the global null with $m+1$ configurations. In $P_i$, test $i$ alone has law $\Unif(0,a)$ and the others retain the null law. In $P_*$, all tests have law $\Unif(0,b)$. Let $D$ denote the set of rejected indices. Define $A_i=\{X_i\le a\}$, $F=\{\max_i X_i\le b\}$ and $B=\{a<X_i\le b\text{ for every }i\}$. Conditioning the global null on $A_i$ gives $P_i$. Conditioning it on $F$ gives $P_*$. Hence
+\[
+ \Pz(A_i,\ i\notin D)=a[1-\pi_D(P_i)],\qquad
+ \Pz(B,\ D=\varnothing)\le b^m[1-\pi_D(P_*)].
+\]
+The second bound uses $B\subseteq F$ and $\mathbf1_{\{D=\varnothing\}}\le1-|D|/m$. The union of the $A_i$ is disjoint from $B$. Making no rejection on that union misses at least one corresponding index. Summing the bounds gives
+\begin{equation}
+ \Pz(D\ne\varnothing)\ \ge\ 1-(1-a)^m+(b-a)^m
+ -a\sum_{i=1}^m[1-\pi_D(P_i)]-b^m[1-\pi_D(P_*)].
+\end{equation}
+
+\textbf{Theorem.} Fix $m\ge2$ and $0<\alpha<1$. Set $a=1-(1-\alpha)^{1/m}$ and $b=\alpha$. For all sufficiently large finite $n$, no level-$\alpha$ rule can match Šidák on each $P_i$ and Hochberg on $P_*$.
+
+\textit{Proof.} Conditional on the test scores, the law of large numbers gives $p_i\to X_i$ almost surely. Under $P_i$, $X_i<a$ almost surely, so Šidák's power tends to one. Under $P_*$, all $X_i<b$ almost surely. Hochberg rejects all $m$ when the largest $p$-value is at most $b$, so its power also tends to one. Substituting these benchmark powers in (1) gives a lower bound for any dominating rule. The bound tends to $\alpha+(b-a)^m>\alpha$. It exceeds $\alpha$ for all sufficiently large $n$.\hfill$\square$
+
+\smallskip
+\begin{minipage}[c]{0.32\linewidth}
+\centering
+\begin{tikzpicture}[x=2.25cm,y=2.25cm,font=\small]
+ \fill[teal!28] (0,0) rectangle (.4,1) (0,0) rectangle (1,.4);
+ \fill[orange!55] (.4,.4) rectangle (.64,.64);
+ \draw[gray] (0,0) rectangle (1,1);
+ \draw[teal!65!black] (.4,1)--(.4,.4)--(1,.4);
+ \draw[orange!65!black] (.4,.64)--(.64,.64)--(.64,.4);
+ \foreach \v/\l in {0/0,.4/a,.64/b,1/1} {
+   \draw (\v,0)--++(0,-.025) node[below,inner sep=2pt] {$\l$};
+ }
+ \foreach \v/\l in {.4/a,.64/b,1/1} {
+   \draw (0,\v)--++(-.025,0) node[left,inner sep=2pt] {$\l$};
+ }
+\end{tikzpicture}
+\end{minipage}\hfill
+\begin{minipage}[c]{0.64\linewidth}
+{\small\textbf{Why two tests suffice.} Each axis is one test score. Under the global null, area equals probability. In the large-sample limit the two shaded strips, where one score is at most $a$, already have total area $\alpha$. Matching Hochberg on the two-false-null alternative also forces rejection in the additional square of area $(b-a)^2$. The sketch uses $a=0.4$, $b=\alpha=0.64$ to make the square visible.}
+\end{minipage}
+
+\newpage
+{\large\bfseries A finite example at the 5\% level}\par
+Take $m=2$, $n=99{,}999$ and $N=n+1=100{,}000$. Choose
+\[
+  a=2532/N=0.02532,\qquad b=5000/N=0.05.
+\]
+Šidák rejects test $i$ when $p_i\le1-\sqrt{0.95}$. Its largest admissible grid rank is 2532. Hochberg rejects both when $\max(p_1,p_2)\le b$. For $q=a,b$, put $k=Nq$ and $T_q=C_{(k)}$, with calibration scores sorted in increasing order. Almost surely $p_i\le q$ exactly when $X_i<T_q$. The density of $T_q$ at $t$ is proportional to $t^{k-1}(1-t)^{n-k}$, since $k-1$ scores must fall below $t$ and $n-k$ above. This is the $\operatorname{Beta}(k,N-k)$ density. Thus
+\[
+   \E T_q=q,\qquad \sigma_q^2=\frac{q(1-q)}{N+1},\qquad
+   \E (q-T_q)_+=\tfrac12\E|T_q-q|\le\tfrac12\sigma_q .
+\]
+
+\textbf{One false null.} Under $P_i$, the false-null score is uniform on $(0,a)$. Conditional on calibration, Šidák misses it with probability $(a-T_a)_+/a$. The weighted power deficit is therefore bounded by
+\[
+ a[1-\pi_{\mathrm{S}}(P_i)]\le\sigma_a/2 .
+\]
+
+\textbf{Two false nulls.} Under $P_*$, both scores are uniform on $(0,b)$. Hochberg rejects both if both fall below $T_b$. Given calibration, the chance that either score exceeds $T_b$ is at most $2(b-T_b)_+/b$. The expected fraction missed is at most this probability. Hence
+\[
+ b^2[1-\pi_{\mathrm{H}}(P_*)]\le b\sigma_b .
+\]
+
+\textbf{Contradiction.} If $D$ matches the indicated benchmark in each configuration, (1) gives
+\begin{align*}
+  \FWER_0(D)&=\Pz(D\ne\varnothing) \\
+  &\ge 1-(1-a)^2+(b-a)^2-\sigma_a-b\sigma_b\\
+  &>\frac{250383819677}{5000000000000}
+    =0.0500767639354>0.05 .
+\end{align*}
+For the strict rational bound, round $\sigma_a$ upward to $0.000496776115$ and $\sigma_b$ upward to $0.000689198992$. Squaring verifies both upper bounds. Every experiment uses the same null law. All alternatives belong to the family $\Unif(0,\theta)$ and favor small scores.
+
+\textbf{A finite bound on power loss.} Let $r$ be the largest of zero and the three differences between benchmark and candidate power. Replacing each benchmark power by that power minus $r$ in (1) lowers its right side by $(2a+b^2)r$. Thus a rule with global-null FWER at most 5\% must lose more than $0.00144$ in power in at least one of these three configurations.
+
+\textbf{Verification.} The accompanying Lean 4.19.0 certificate checks the two-test event inequality for finite rational weights, the grid cutoff, both upper bounds on the standard deviations, and the strict rational contradiction. The conditioning argument, the order-statistic law and the large-sample result are mathematical arguments in this note.
+
+\newpage
+{\large\bfseries How much power must a valid rule give up?}\par
+Write $s=1-(1-\alpha)^{1/m}$ and $b=\alpha$. Use $P_i$ with cutoff $s$ and $P_*$ with cutoff $b$. For each $n$, let $r_n$ be the maximum of zero and the benchmark-minus-rule power differences across these $m+1$ configurations, using Šidák for each $P_i$ and Hochberg for $P_*$. Allow the rule to change with $n$. If its global-null FWER satisfies $\limsup_n\FWER_0(D_n)\le\alpha$, (1) gives
+\begin{equation}
+   \liminf_{n\to\infty}r_n\ \ge\
+   \frac{(\alpha-s)^m}{ms+\alpha^m}.
+\end{equation}
+Indeed, each candidate power is at least the corresponding benchmark power minus $r_n$. Insert these lower bounds in (1) and use convergence of the benchmark powers to one. At $m=2$ and $\alpha=0.05$, (2) is a loss of at least \textbf{1.146 percentage points} in the worst of three configurations.
+
+\textbf{Sharpness for two tests with the known uniform null.} For these three configurations the limiting bound is exact. Put $m=2$, $s=1-\sqrt{1-b}$ and
+\[
+ e=\frac{(b-s)^2}{2s+b^2}.
+\]
+Here is a rule working directly with the two scores. Randomization is independent of the data.
+\begin{enumerate}
+\item If both scores are at most $b$, reject both. Within the square $(s,b]^2$ only, withhold both rejections with probability $b^2e/(b-s)^2$.
+\item If one score is at most $s$ and the other exceeds $b$, reject the smaller one with probability $1-e/(1-b)$.
+\item In all remaining cases, make no rejection.
+\end{enumerate}
+Both probabilities are in $[0,1]$. In step 1 the withholding probability is $b^2/(2s+b^2)$. In step 2 use $(b-s)^2=(1-b)s^2$ and $s^2\le2s+b^2$.
+
+Under the global null, before withholding any rejections the rejection region has mass $b+(b-s)^2$. The rule removes $b^2 e$ in the middle square and $se$ in each outer strip. The removed mass is $(2s+b^2)e=(b-s)^2$, leaving FWER exactly $b$. With only one true null, it can be rejected only when its score is at most $b$, so FWER is at most $b$ for every independent alternative.
+
+Under $P_i$, the only way to miss $i$ is to withhold its rejection in the outer strip. Its probability is $(1-b)e/(1-b)=e$. Under $P_*$, the fraction missed averages $b^2e/b^2=e$. Thus all three powers equal $1-e$. The rule can ignore calibration because the null is known. The benchmarks approach one as $n$ grows, giving $r_n\to e$. This establishes sharpness for the three displayed configurations in the known-null experiment.
+
+\textbf{Scope and prior work.} The comparison uses ordinary Šidák as defined at the opening of [1, §3]. It also rules out domination of Hochberg and any sharpened Šidák benchmark at least as powerful on the one-false-null configurations. Prior work optimizes power for specified alternatives and criteria [2]. We found no earlier resolution of this particular conjecture. Publication priority and independent review remain open.
+
+{\small [1] C. A. N. Biscio, A. Mazoyer and M. V. Vejling. \textit{Conformal novelty detection for replicate point patterns with FDR or FWER control.} \href{https://arxiv.org/html/2501.18195v3#S3}{Revised preprint, §§2--3, December 2025}.\par
+[2] S. Rosset, R. Heller, A. Painsky and E. Aharoni. \href{https://doi.org/10.1111/rssb.12507}{Optimal and maximin procedures for multiple testing problems.} \textit{JRSS B} 84 (2022), 1105--1128.}
+\end{document}

@@ -1,0 +1,94 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=.86in,top=.72in,bottom=.71in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,microtype,tikz,xcolor,hyperref}
+\definecolor{ink}{HTML}{192C40}
+\definecolor{accent}{HTML}{146259}
+\definecolor{muted}{HTML}{4F606A}
+\hypersetup{colorlinks=true,urlcolor=accent,pdftitle={A counterexample to mask-conditional coverage for CP-MDA-Nested}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt plus .2pt}
+\setlength{\abovedisplayskip}{5pt}
+\setlength{\belowdisplayskip}{5pt}
+\newcommand{\head}[1]{\vspace{5pt}\par{\large\bfseries\color{ink}#1}\par}
+\newcommand{\Prob}{\mathbb P}
+\newcommand{\Bin}{\operatorname{Bin}}
+\newcommand{\full}{\mathrm{full}}
+\newcommand{\orig}{\href{https://proceedings.mlr.press/v202/zaffran23a/zaffran23a.pdf}{Zaffran et al., ICML 2023, Algorithm 2 and Theorem 5.3}}
+\begin{document}
+\raggedbottom
+{\small\color{muted} Research note \hfill 26 November 2026}
+\vspace{5pt}
+
+{\LARGE\bfseries\color{ink} A counterexample to mask-conditional coverage\\[2pt] for CP-MDA-Nested\par}
+
+A nominal 90\% prediction interval can cover only 85.03\% of fully observed test cases even when a fair coin determines which values go missing. The worst-case error can approach twice its nominal level. A finite example with seven feature values already disproves the conjecture.
+
+\head{The conjecture}
+A \emph{mask} records which features are missing. Mask-conditional validity (MCV) requires $\Prob\{Y_*\in\widehat C_\alpha\mid M_*=m\}\ge1-\alpha$ for each mask $m$ of positive probability. Zaffran et al.\ write, \textquotedblleft We conjecture that CP-MDA-Nested attains MCV (without any modification).\textquotedblright{} Their original method pools all calibration rows. Their proved modification in Appendix E uses a single group of rows sharing an augmented mask. \orig.
+
+\head{An exact finite counterexample}
+Draw $J$ uniformly from $\{0,1,\ldots,6\}$. The features are $X_1=J$ and $X_2=6-J$. Draw the response independently with $\Prob(Y=1)=1/8$ and $\Prob(Y=0)=7/8$. An independent fair coin hides $X_2$. Repeat independently for every row. Impute a missing $X_2$ by copying $X_1$. If $v$ is the resulting second feature, set the fitted lower and upper quantiles to $0$ and $v/14$.
+
+These choices satisfy the published assumptions A1--A4. The rows are independent and identically distributed, the imputer is invariant to reordering training rows, and the mask is independent of both features and response. As $Y$ is independent of the features, all true conditional response quantiles remain the same under either mask. The conjecture places no accuracy requirement on the fitted quantiles.
+
+Condition on a fully observed test point with $J_*=j$. The nested algorithm applies each calibration row's mask to the test point. Write $v_i$ and $v_{*,i}$ for the two resulting feature values. Row $i$ has score $S_i=\max\{-Y_i,\,Y_i-v_i/14\}$ and contributes the candidate interval
+\[
+       [-S_i,\ v_{*,i}/14+S_i].
+\]
+Every candidate contains zero, the true conditional median. Its upper endpoint reaches one precisely when $Y_i=1$ and $v_i\le v_{*,i}$. If the feature is hidden, $j+1$ of the seven possible calibration values satisfy the inequality. If it is observed, $7-j$ satisfy it. Thus, for \emph{every} test value $j$,
+\[
+       \Prob(\text{one row's upper endpoint reaches }1\mid j,M_*=\full)
+       =\frac18\frac{(j+1)+(7-j)}{14}=\frac1{14}.
+\]
+With $N=99$ calibration rows, the 90\% upper endpoint is the 90th smallest. It misses a positive response exactly when at most nine rows reach one. Conditional on the test point these 99 comparisons are independent. Hence the mask-conditional error is exactly
+\[
+ \boxed{\displaystyle
+   \frac18\Prob\{\Bin(99,1/14)\le9\}
+   =\frac{\sum_{i=0}^{9}\binom{99}{i}13^{99-i}}{8\cdot14^{99}}
+   =0.1038385129757\ldots>0.10 .}                                      \tag{1}
+\]
+The same value holds for the authors' interpolated quantile. It lies $1/11$ of the way from rank 90 to rank 91. In units of $1/14$, an endpoint below 14 is at most 13 and every endpoint is at most 20. Their interpolated value is at most $(10\cdot13+20)/11<14$ whenever rank 90 is below 14. \href{https://github.com/mzaffran/ConformalPredictionMissingValues/blob/main/prediction.py#L509-L514}{Authors' implementation.}
+
+\newpage
+\head{Why the error can approach twice the target}
+Use $U\sim\mathrm{Uniform}[0,1]$ in place of $J$, and set $X=(U,1-U)$. Use the same imputer, an independent response $Y\sim\mathrm{Bernoulli}(r)$, and quantile fits $0,v/2$.
+
+For a fully observed test point with $U_*=u$, the calibration row's upper endpoint reaches one with probability $ru$ if the feature is hidden and $r(1-u)$ if it is observed. Thus the unconditional probability over the calibration mask is $r/2$ at \emph{every} $u$. The count of endpoints reaching one is exactly $\Bin(N,r/2)$. With $k=\lceil(N+1)(1-\alpha)\rceil\le N$, the resulting error is
+\[
+ \Prob\{Y_*\notin\widehat C_\alpha\mid M_*=\full\}
+              =r\,\Prob\{\Bin(N,r/2)\le N-k\}.                         \tag{2}
+\]
+
+\begin{center}
+\begin{tikzpicture}[x=8.8cm,y=12.0cm,font=\small]
+\draw[muted,->] (0,0)--(1.04,0);
+\draw[muted,->] (0,0)--(0,.17);
+\draw[muted,dashed] (0,.10)--(1,.10);
+\draw[muted,densely dotted,thick] (0,.15)--(1,0);
+\draw[muted,dash dot,thick] (0,0)--(1,.15);
+\draw[accent,line width=1.7pt] (0,.075)--(1,.075);
+\node[anchor=east] at (-.012,.075) {$7.5\%$};
+\node[anchor=east] at (-.012,.10) {$10\%$};
+\node[anchor=east] at (-.012,.15) {$15\%$};
+\node[below] at (0,0) {$0$};
+\node[below] at (1,0) {$1$};
+\node[below] at (.5,0) {Test feature $u$};
+\node[anchor=west,accent] at (1.015,.075) {pooled};
+\node[anchor=west,muted] at (1.015,.10) {target};
+\end{tikzpicture}
+\end{center}
+{\small\color{muted}Figure 1. The two masks rank the same test cases in reverse order. At $r=.15$ the two row probabilities average to $7.5\%$ everywhere. Roughly $10\%$ of rows must reach one for the pooled interval to cover a positive test response.}
+
+\textbf{A 90\% interval.} Taking $\alpha=.10$, $r=.15$ and $N=999$ gives coverage $1-.15\,\Prob\{\Bin(999,.075)\le99\}=0.85034115259\ldots$ for the corrected order statistic. The strict undercoverage also holds for linear interpolation between ranks 900 and 901. Indeed, if $B\sim\Bin(999,.075)$, then $B\le98$ leaves at least 901 endpoints below one. Since $\mathbb EB=74.925$ and $\operatorname{Var}(B)<70$, Chebyshev's inequality bounds the error from below by $.15(1-70/24^2)>.13$ under either convention.
+
+\textbf{Sharpness.} Fix $0<\alpha<1/2$ and choose $\alpha<r<2\alpha$. The required fraction of endpoints reaching one tends to $\alpha$, while the actual fraction converges in probability to $r/2<\alpha$. By (2), the conditional error tends to $r$. For $K$ equally likely feature ranks, including ties gives success probability $r(K+1)/(2K)$. A sufficiently large finite $K$ still puts this below $\alpha$. Taking $r$ arbitrarily close to $2\alpha$ proves sharpness of the authors' $1-2\alpha$ coverage bound. \href{https://arxiv.org/pdf/2405.15641}{Zaffran et al., 2024, Remark 4.1 and Theorem 4.3.}
+
+\textbf{Fitting the quantiles from data.} Both 90\% examples also work with a learned slope. Write $z=v/14$ in the finite model or $z=v/2$ in the continuous-feature model. Fit $cz$, $0\le c\le1$, by minimizing empirical quantile loss at each level $\tau$. For binary $Y$, the loss difference from predicting zero is $cz(\mathbf1_{\{Y=0\}}-\tau)$. Its expected coefficient of $c$ is $\mathbb E[z](1-r-\tau)$, positive at $\tau=.05$ and negative at $\tau=.95$. The law of large numbers therefore selects slopes 0 and 1 with probability tending to one. With enough independent training rows, the error averaged over training sets still exceeds 10\%.
+
+\textbf{Continuous responses.} Adding independent $\mathrm{Unif}[0,\varepsilon]$ noise to every response preserves A1--A4. A positive calibration row can change its vote for a positive test case only if $|v_i-v_{*,i}|\le2\varepsilon$, an event of probability at most $4\varepsilon$. A zero-group row still cannot reach the positive group for $\varepsilon<1/4$. A union bound shows that the error in the 999-row example still exceeds 14\% for $\varepsilon=10^{-6}$.
+
+\textbf{Prior work.} The authors' follow-up already identified dependence between mask-specific ranks as a possible source of coverage loss. Sharpness is known for \href{https://doi.org/10.1093/biomet/asaa027}{averages of dependent $p$-values} and for \href{https://arxiv.org/abs/1905.02928}{jackknife+}. The result here realizes the loss inside the original missing-data algorithm. A search through 26 November 2026 found no earlier explicit counterexample under the stated assumptions. Priority remains uncertain.
+
+\textbf{Formal verification.} The accompanying Lean 4 certificates check the finite example's error to eight decimal places, agreement of its two quantile conventions, and finite examples exceeding every rational error target below $2\alpha$ at each rational level $0<\alpha<1/2$.
+\end{document}

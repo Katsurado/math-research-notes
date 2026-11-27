@@ -1,0 +1,126 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=.85in,top=.73in,bottom=.76in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,microtype,tikz,hyperref}
+\definecolor{ink}{HTML}{1C3042}
+\definecolor{accent}{HTML}{16665C}
+\definecolor{muted}{HTML}{4E606B}
+\hypersetup{colorlinks=true,urlcolor=accent,pdftitle={The sharp constant in Kail's binomial-beta inequality}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4.5pt}
+\setlength{\abovedisplayskip}{6pt}
+\setlength{\belowdisplayskip}{6pt}
+\newcommand{\heading}[1]{\vspace{4pt}\par{\large\bfseries\color{ink}#1}\par}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Prb}{\mathbb P}
+\newcommand{\Bin}{\operatorname{Bin}}
+\newcommand{\Geo}{\operatorname{Geom}}
+\newcommand{\ag}{\mathcal A}
+\begin{document}
+\raggedbottom
+{\small\sffamily\color{muted} AI-ASSISTED RESEARCH NOTE \hfill NOVEMBER 2026}
+
+{\LARGE\bfseries\color{ink} The sharp constant in Kail's binomial--beta inequality\par}
+
+In 2021, Margaret Kail proposed an inequality motivated by numerical experiments [1]. The proposed constant was $3$. We prove the inequality and determine the smallest universal constant, $2e^{\gamma/2}=2.6691365\ldots$, where $\gamma$ is Euler's constant.
+
+\heading{The statement}
+Let $X\sim\Bin(n,p)$, let $1\le k<n$ be an integer, and write $F$ for the cumulative distribution function of $\operatorname{Beta}(k,n-k)$. Put $x_+=\max(x,0)$ and set
+\[
+ a=\E(X-k)_+,\qquad b=\E\log\binom{X}{(X-k)_+}.
+\]
+For $0<p\le1$, define the ratio
+\[
+ \mathcal R_{n,k,p}
+   =\frac{\sqrt n\,\int_0^p\sqrt{F(t)}\,dt}{\sqrt{ap}\,\exp[-b/(2a)]}.
+\]
+\textbf{Theorem.} The supremum of $\mathcal R_{n,k,p}$ is $2e^{\gamma/2}$. The supremum is the same with Kail's restriction $1<k<n$. At $p=0$ the ratio is undefined. Both sides of the unnormalized inequality have continuous extension zero there.
+
+As a check, when $n=3$ and $k=2$ we have $F(t)=t^2$, $a=p^3$ and $b=p^3\log3$. The ratio is then exactly $3/2$ for every $p>0$.
+
+\heading{1. Count the points that remain}
+Draw $n$ independent uniforms on $[0,1]$. Let $X$ count the points in $[0,p]$. Discard the first $k$ of these in increasing order, or all of them if fewer than $k$ fell there. A point at location $t\le p$ is retained precisely when at least $k$ of the other $n-1$ points fall below it. This has probability $\Prb\{\Bin(n-1,t)\ge k\}=F(t)$, since the $k$th order statistic of $n-1$ uniforms has the stated beta law. Hence the expected number retained in $dt$ is $nF(t)\,dt$, and $a=n\int_0^p F(t)\,dt$.
+
+\begin{center}
+\begin{tikzpicture}[x=9.6cm,y=1cm,font=\small]
+\draw[muted] (0,0)--(1,0);
+\foreach \x in {0,.72,1} \draw[muted] (\x,-.055)--(\x,.10);
+\foreach \x in {.09,.18,.32} \draw[muted,fill=white] (\x,0) circle[radius=2.6pt];
+\foreach \x in {.44,.62} \fill[accent] (\x,0) circle[radius=3pt];
+\foreach \x in {.80,.90,.95} \draw[muted] (\x,-.045)--(\x,.045);
+\node[below] at (0,-.05) {$0$}; \node[below] at (.72,-.05) {$p$}; \node[below] at (1,-.05) {$1$};
+\node[above,muted] at (.20,.05) {discard first $k=3$}; \node[above,accent] at (.53,.05) {retain two};
+\end{tikzpicture}
+\end{center}
+
+Normalize this expected counting measure to mass one and rescale locations by $p$. Its density on $[0,1]$ is $f(v)=npF(pv)/a$. Equivalently, take $R$ with probabilities
+\[
+  Q(r)=r\,\Prb(X=k+r)/a,\quad 1\le r\le n-k,
+\]
+then choose $V$ uniformly among the largest $r$ of $k+r$ independent uniforms on $[0,1]$. Weighting by $r$ accounts for every retained point. The $j$th of those $k+r$ ordered uniforms has mean $j/(k+r+1)$. Averaging over the top $r$ yields
+\begin{equation}
+ \E(1-V)=\tfrac12\E_Q W,\quad W=\frac{R+1}{k+R+1},
+ \qquad
+ \mathcal R_{n,k,p}^{\,2}=e^{b/a}\left(\int_0^1\sqrt{f(v)}\,dv\right)^2 .
+ \label{eq:ratio}
+\end{equation}
+
+\newpage
+\heading{2. Bound the integral and the binomial coefficient}
+The beta density $\varphi$ is log-concave for these parameters, since $\log\varphi(t)$ is a sum of nonnegative multiples of $\log t$ and $\log(1-t)$ plus a constant. Its integral $F$ is log-concave too. Indeed, $F(t)/\varphi(t)=\int_0^t\varphi(t-u)/\varphi(t)\,du$ increases with $t$ by concavity of $\log\varphi$. Thus $(\log F)'=\varphi/F$ decreases. It follows that $g(x)=f(1-x)$ on $[0,1]$, extended by zero outside, is log-concave. Its midpoint inequality gives
+\[
+ \left(\int_0^1\sqrt f\right)^2
+ \le\int_0^\infty\!\!\int_0^\infty g((x+y)/2)\,dx\,dy
+ =4\int_0^\infty t g(t)\,dt=2\E_Q W .
+\]
+For the other factor in \eqref{eq:ratio}, $\log(r!)\ge\int_1^r\log x\,dx\ge r\log(r+1)-r$. Therefore $\binom{k+r}{r}^{1/r}\le e(k+r)/(r+1)\le e/W$ when $R=r$. Since $b/a=\E_Q[r^{-1}\log\binom{k+r}{r}]$ with $r=R$, we obtain
+\begin{equation}
+ \mathcal R_{n,k,p}^{\,2}\le 2e\,\ag(W)\le2e\,\ag(Z),
+ \qquad Z=R+1,\qquad \ag(T)=\frac{\E_Q T}{\exp(\E_Q\log T)} .
+ \label{eq:means}
+\end{equation}
+The second inequality follows by applying Jensen's inequality to $z/(k+z)$ and $\log(k+z)$. It gives $\E_Q W\le\E_Q Z/(k+\E_Q Z)$ and $\exp(\E_Q\log(k+Z))\le k+\E_Q Z$.
+
+\heading{3. Compare the spread of the counts}
+When $R$ is constant, $\ag(Z)=1$. Otherwise take $0<p<1$ and choose $0<t<1$ so that the distribution $H(r)=r(1-t)^2 t^{r-1}$ on $r=1,2,\ldots$ has the same mean as $Q$. Its mean $(1+t)/(1-t)$ ranges from one to infinity. The ratio $Q(r)/H(r)$ is log-concave on its support, since the consecutive binomial mass ratios decrease with $r$. Hence $Q-H$ is nonnegative on an interval of integers and nonpositive outside it. For the concave function $u(r)=\log(r+1)$, take the affine chord through the two boundaries of that interval, choosing half-integers immediately outside it. The difference $u$ minus the chord has the same sign as $Q-H$ wherever the latter is nonzero. Equal mass and mean cancel the chord upon summation. Thus $\E_Q\log(R+1)\ge\E_H\log(R+1)$. This is the relative log-concavity comparison [2].
+
+Under $H$, $R+1$ has the law of $G_1+G_2$ for independent geometric variables with success probability $\delta=1-t$, supported on $1,2,\ldots$. To compare with exponentials, write $E_i\sim\operatorname{Exp}(1)$ independently and take $G_i=1+\lfloor E_i/\lambda\rfloor$, $\lambda=-\log t$. By memorylessness, $\E(E_i\mid G_i)=1+\lambda(G_i-1/\delta)$. Thus $\delta G_i$ is the weighted average of $1$ and $\E(E_i\mid G_i)$ with weight $\delta/\lambda\le1$ on the latter. Concavity of $\log$ and conditional Jensen now give
+\[
+ \E\log\big(\delta(G_1+G_2)\big)\ge \E\log(E_1+E_2)=1-\gamma.
+\]
+Here $\log 2\ge \E\log(E_1+E_2)$, and $E_1+E_2$ has density $xe^{-x}$ on $x>0$ [3]. Its mean is two, as is that of $\delta(G_1+G_2)$. We conclude $\ag(Z)\le2e^{\gamma-1}$. Substitution in \eqref{eq:means} proves $\mathcal R^2\le4e^\gamma$. This also covers constant $R$, since $2e^{\gamma-1}\ge1$ by the same arithmetic--geometric mean inequality for $E_1+E_2$. If $p=1$, $R=n-k$ is constant.
+
+\newpage
+\heading{4. Why the constant is sharp}
+Set $n=2k$, fix $0<q<1$ and let $p=q/(1+q)$, $\delta=1-q$. We first send $k$ to infinity at fixed $q$ and then send $q$ up to one. Both limits concern examples allowed in the original question.
+
+\textbf{The integral.} Let $g_k$ be the density of $Y=k(1-V)$. Substituting $t=p(1-z/k)$ in the beta integral for $F(p(1-y/k))$ and normalizing gives
+\[
+ h_k(z)=\big[(1-z/k)(1+qz/k)\big]^{k-1}\mathbf1_{[0,k]}(z),
+ \qquad
+ g_k(y)=\frac{\int_y^\infty h_k(z)\,dz}{\int_0^\infty z h_k(z)\,dz},\quad y\ge0 .
+\]
+For fixed $z$, $h_k(z)\longrightarrow e^{-\delta z}$. On $[0,k]$, the product inside the power is $1-\delta z/k-q(z/k)^2$, so $h_k(z)\le e^{-\delta z/2}$ for $k\ge2$. Dominated convergence gives $g_k(y)\to\delta e^{-\delta y}$. Its denominator tends to $\delta^{-2}>0$, hence $\sqrt{g_k(y)}\le C_q e^{-\delta y/4}$ for sufficiently large $k$. Consequently
+\[
+ k\left(\int_0^1\sqrt{f(v)}\,dv\right)^2
+  =\left(\int_0^\infty\sqrt{g_k(y)}\,dy\right)^2\longrightarrow 4/\delta .
+\]
+\textbf{The count.} For $1\le r\le k$, the binomial mass at $k+r$ divided by that at $k$ equals $q^r\prod_{j=1}^r(k-j+1)/(k+j)$. It is bounded by $q^r$ and tends to $q^r$ for each fixed $r$. After weighting by $r$ and normalizing, $Q(r)\to r\delta^2q^{r-1}$. Moreover,
+\[
+ \frac1r\log\binom{k+r}{r}-\log k
+ =\frac1r\sum_{j=1}^r\log(1+j/k)-\frac{\log(r!)}r .
+\]
+The absolute value is at most $\log 2+\log r$. The geometric bound on the masses permits passage to the limit in the expectation, giving
+\[
+  b/a-\log k\longrightarrow -\delta^2\sum_{r\ge1}q^{r-1}\log(r!)
+   =-\delta\sum_{j\ge1}q^{j-1}\log j=-\E\log G,\qquad G\sim\Geo(\delta).
+\]
+Combining the two limits in \eqref{eq:ratio} gives $\lim_{k\to\infty}\mathcal R^2=4\exp[-\E\log(\delta G)]$. Take $E\sim\operatorname{Exp}(1)$ and $G=\lceil E/[-\log(1-\delta)]\rceil$. Then $\delta G\to E$ almost surely as $\delta\downarrow0$. For $\delta\le1/2$, $E/2\le\delta G\le E+1$, which bounds the logarithms by integrable functions. Therefore $\E\log(\delta G)\to\E\log E=-\gamma$ [3]. The iterated limit of $\mathcal R^2$ is $4e^\gamma$, as required.\hfill$\square$
+
+\vspace{3pt}
+{\small\textbf{Formal check.} The companion Lean 4.19.0 file verifies the coefficient identities for the derivatives of the binomial mean excess and upper tail for all indices. The probability inequalities and sharpness limits are proved in this note.\par
+\textbf{Sources.}
+[1] M. Kail. \href{https://mathoverflow.net/questions/403324/is-this-conjecture-about-the-binomial-and-beta-distributions-true}{Is this conjecture about the binomial and beta distributions true?} MathOverflow, 6 September 2021.\par
+[2] Y. Yu. \href{https://arxiv.org/pdf/1010.2043#page=9}{Relative log-concavity and a pair of triangle inequalities}, Theorem 12. See also A. Marsiglietti and J. Melbourne, \href{https://arxiv.org/abs/2205.08293}{Theorem 2.6}. The crossing argument is included above.\par
+[3] NIST Digital Library of Mathematical Functions. \href{https://dlmf.nist.gov/5.4#ii}{Gamma-function logarithmic derivatives at integers}, §5.4(ii).}
+\end{document}

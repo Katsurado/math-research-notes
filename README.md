@@ -16,4 +16,10 @@ Can one rule match both methods' power on every alternative while keeping the ch
 
 Read the [three-page proof](multiple-testing-power/no-uniform-domination.pdf), its [LaTeX source](multiple-testing-power/no-uniform-domination.tex), or the [conjecture in Biscio, Mazoyer, and Vejling, Section 3](https://arxiv.org/html/2501.18195v3#S3). With Lean 4.19.0, run `lean multiple-testing-power/FiniteCertificate.lean` from the repository root. The [certificate](multiple-testing-power/FiniteCertificate.lean) checks the finite event inequality, rank cutoff, and arithmetic. The note gives the probability argument and the sharp large-sample result.
 
+## 3. The sharp constant in a binomial–beta inequality
+
+Margaret Kail asked whether a binomial excess and a beta integral obey an inequality with universal constant 3. The [direct proof](binomial-beta-inequality/binomial-beta-inequality.pdf) gives the optimal constant, 2 exp(γ/2) ≈ 2.66914, where γ is Euler's constant. It proves the bound for all parameters and exhibits a sequence approaching it. [Original question](https://mathoverflow.net/questions/403324/is-this-conjecture-about-the-binomial-and-beta-distributions-true) · [LaTeX source](binomial-beta-inequality/binomial-beta-inequality.tex)
+
+With Lean 4.19.0, run `lean binomial-beta-inequality/BinomialIdentity.lean` from the repository root. The [certificate](binomial-beta-inequality/BinomialIdentity.lean) checks the polynomial identities connecting the binomial mean excess to the beta distribution. The PDF proves the analytic inequalities and the limiting constant.
+
 These are AI-assisted research notes. Publication priority and independent peer review remain open.
